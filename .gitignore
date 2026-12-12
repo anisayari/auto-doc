@@ -1,0 +1,6 @@
+__pycache__/
+.autodoc-*/
+output.pdf
+output.log
+output.aux
+tmp.tex
