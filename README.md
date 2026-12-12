@@ -1,31 +1,36 @@
 # Autodoc
 
-This piece of software lets you generate a `.pdf` document from a `.tex` template, by interactively filling fields defined in the template.
+Fill a LaTeX template interactively and compile a PDF.
 
+## Quick start
 
-## How to use it
+Install Python 3.8 or later, GNU Make and pdfLaTeX with the `geometry` package.
+Run the following commands in this directory.
 
-Create your `.tex` template and leave tags enclosed in a pair of `<>`, such as `<FIELD1>`.
-Then, run `make`.
-You will be prompted to input the textual value of each field.
-Then, a `.pdf` document will be generated from your `.text` template, each field having been replaced by the corresponding value.
+```sh
+python3 -m pip install Babel
+make
+```
 
+Edit `template.tex` to change the document. Each field is a name between angle
+brackets on one line, such as `<FULL NAME>`. Autodoc asks for each distinct
+name once, in order of appearance. Reuse a name for identical values, or
+number the names to ask for different values. `<WRITING DATE>` automatically
+inserts the current date in French.
 
-## How it works
+The result is `output.pdf`. Running `make` again prompts for new answers.
+A compilation failure leaves `tmp.tex` and `output.log` available for diagnosis.
+These files may contain your answers.
 
-This piece of software relies on three files: `generate.py`, `Makefile`, and `template.tex`.
+## Generate LaTeX without compiling
 
-When the `make` command is run, the `generate.py` script is executed.
-This script reads the input file, that is `template.tex`, and performs a regex lookup with the pattern `<[^>]+>` on this input.
-For each result, the user is prompted to input the text they would like the field to be replaced with.
-Then, the processed text is written to a temporary `.tex` file.
+```sh
+python3 generate.py template.tex draft.tex
+```
 
-The temporary `.tex` file is then passed to `pdflatex`, and a document named `output.pdf` is produced.
+Files use UTF-8. Answers such as `R&D` and `50%` are escaped for LaTeX text.
+Angle brackets in an answer never trigger new prompts. To enter LaTeX commands
+as in earlier versions, pass `--raw` to the script. Only compile trusted
+templates, and only use raw mode with trusted answers.
 
-
-## What it requires
-
-- Python 3
-    - The `babel` package
-- pdfLaTeX
-- GNU Make
+Run `make test` to check the substitution logic without pdfLaTeX.
